@@ -1,7 +1,11 @@
 package menu
 
 import (
+	flappybird "MiniGames/flappyBird"
 	"MiniGames/interfaceSettings"
+	"MiniGames/snake"
+	"MiniGames/snake/apple"
+	"MiniGames/snake/player"
 	"MiniGames/tic_tac_toe"
 	"image/color"
 
@@ -96,7 +100,7 @@ func Init() {
 	}
 }
 
-func ClickOnMiniGame() {
+func ClickOnMiniGame(apple *apple.Apple, player *player.Player, flappyBirdGame *flappybird.FlappyBirdGame) {
 	if !inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
 		return
 	}
@@ -109,6 +113,10 @@ func ClickOnMiniGame() {
 			switch CurrentGame {
 			case TicTacToe:
 				tic_tac_toe.Init()
+			case Snake:
+				snake.Init(apple, player)
+			case FlappyBird:
+				flappybird.Init(&flappyBirdGame.Bird, &flappyBirdGame.AddPipeCooldown)
 			}
 		}
 	}

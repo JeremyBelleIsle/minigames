@@ -2,8 +2,10 @@ package main
 
 import (
 	"MiniGames/backToHomeButton"
+	flappybird "MiniGames/flappyBird"
 	"MiniGames/interfaceSettings"
 	"MiniGames/menu"
+	"MiniGames/snake"
 	"MiniGames/tic_tac_toe"
 	"bytes"
 	"log"
@@ -13,16 +15,24 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 )
 
+type MiniGame interface {
+	Draw(screen *ebiten.Image)
+}
+
 type Game struct {
+	snakeGame        snake.SnakeGame
+	flappyBirdGame   flappybird.FlappyBirdGame
 	backToHomeButton backToHomeButton.HomeButton
 }
 
 var mplusSource *text.GoTextFaceSource
 
 func (g *Game) Update() error {
+	println(len(g.flappyBirdGame.Pipes))
+
 	switch menu.CurrentGame {
 	case menu.Menu:
-		menu.ClickOnMiniGame()
+		menu.ClickOnMiniGame(&g.snakeGame.Apple, &g.snakeGame.Player, &g.flappyBirdGame)
 	case menu.TicTacToe:
 		tic_tac_toe.Run()
 
@@ -32,6 +42,17 @@ func (g *Game) Update() error {
 				menu.CurrentGame = menu.Menu
 			}
 		}
+	case menu.Snake:
+		snake.Run(&g.snakeGame.Player, &g.snakeGame.Apple, g.backToHomeButton)
+
+		if g.snakeGame.Player.IsOver() {
+			if g.backToHomeButton.Clic() {
+				snake.Reset(&g.snakeGame.Apple, &g.snakeGame.Player)
+				menu.CurrentGame = menu.Menu
+			}
+		}
+	case menu.FlappyBird:
+		flappybird.Run(&g.flappyBirdGame)
 	}
 	return nil
 }
@@ -47,6 +68,11 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			if tic_tac_toe.IsOver() {
 				g.backToHomeButton.Draw(screen, mplusSource)
 			}
+
+		case menu.Snake:
+			snake.Draw(g.snakeGame.Apple, g.snakeGame.Player, screen, g.backToHomeButton, mplusSource)
+		case menu.FlappyBird:
+			flappybird.Draw(screen, g.flappyBirdGame)
 		}
 	}
 }
